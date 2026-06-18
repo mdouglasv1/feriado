@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700;800;900&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background:#1a1a2e;
+      font-family:'Inter',sans-serif;
+      display:flex;
+      gap:48px;
+      padding:40px;
+      align-items:flex-start;
+      justify-content:center;
+      min-height:100vh;
+    }
+
+    /* ══════════════════════
+       PAINEL DE EDIÇÃO
+    ══════════════════════ */
+    .painel {
+      background:#fff;
+      border-radius:20px;
+      padding:32px 28px;
+      width:320px;
+      flex-shrink:0;
+      box-shadow:0 8px 40px rgba(0,0,0,.4);
+      position:sticky;
+      top:40px;
+    }
+    .painel h2 {
+      font-family:'Montserrat',sans-serif;
+      font-weight:900;
+      font-size:18px;
+      color:#003580;
+      margin-bottom:6px;
+    }
+    .painel p.hint {
+      font-size:12px;
+      color:#999;
+      margin-bottom:24px;
+      line-height:1.5;
+    }
+
+    .campo { margin-bottom:20px; }
+    .campo label {
+      display:block;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      color:#555;
+      margin-bottom:6px;
+    }
+    .campo input, .campo select {
+      width:100%;
+      border:2px solid #e0e0e0;
+      border-radius:10px;
+      padding:10px 14px;
+      font-size:15px;
+      font-family:'Inter',sans-serif;
+      color:#1a1a2e;
+      outline:none;
+      transition:border-color .2s;
+    }
+    .campo input:focus, .campo select:focus {
+      border-color:#006B3C;
+    }
+
+    .btn-exportar {
+      width:100%;
+      background:linear-gradient(135deg,#006B3C,#003580);
+      color:#fff;
+      border:none;
+      border-radius:12px;
+      padding:14px;
+      font-family:'Montserrat',sans-serif;
+      font-weight:800;
+      font-size:15px;
+      cursor:pointer;
+      letter-spacing:.5px;
+      margin-top:8px;
+    }
+    .btn-exportar:hover { opacity:.9; }
+
+    .dica-impressao {
+      margin-top:14px;
+      background:#EAF5EE;
+      border-radius:10px;
+      padding:12px 14px;
+      font-size:11px;
+      color:#006B3C;
+      line-height:1.6;
+    }
+    .dica-impressao strong { display:block; margin-bottom:2px; }
+
+    /* ══════════════════════
+       CARD 1080×1080
+    ══════════════════════ */
+    .card-wrap {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+    .card-wrap p {
+      color:#555;
+      font-size:12px;
+      letter-spacing:1px;
+    }
+
+    .card {
+      width:540px;   /* metade de 1080 para caber na tela */
+      height:540px;
+      position:relative;
+      overflow:hidden;
+      background:#006B3C;
+      flex-shrink:0;
+      border-radius:16px;
+      box-shadow:0 16px 60px rgba(0,0,0,.6);
+    }
+
+    /* decoração fundo */
+    .bg-c1 { position:absolute;top:-60px;right:-60px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,#2E8B57 0%,transparent 70%);opacity:.5; }
+    .bg-c2 { position:absolute;bottom:-75px;left:-50px;width:225px;height:225px;border-radius:50%;background:radial-gradient(circle,#004D2C 0%,transparent 70%);opacity:.8; }
+    .bg-c3 { position:absolute;bottom:100px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#F5C518 0%,transparent 70%);opacity:.08; }
+    .bg-lines { position:absolute;top:0;left:0;right:0;bottom:0;opacity:.04;background-image:repeating-linear-gradient(-45deg,#fff 0px,#fff 1px,transparent 1px,transparent 20px); }
+
+    /* topo */
+    .topo {
+      position:absolute;top:0;left:0;right:0;
+      padding:20px 30px 0;
+      display:flex;align-items:center;justify-content:space-between;z-index:2;
+    }
+    .logo-row { display:flex;align-items:center;gap:7px; }
+    .logo-nome .ubs { font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;color:#fff;line-height:1; }
+    .logo-nome .unidade { font-family:'Montserrat',sans-serif;font-weight:700;font-size:7.5px;color:#F5C518; }
+    .logo-nome .cidade { font-size:5.5px;color:rgba(255,255,255,.55);letter-spacing:1px; }
+    .tag-feriado { background:#F5C518;color:#006B3C;font-family:'Montserrat',sans-serif;font-weight:900;font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:4px 11px;border-radius:30px; }
+
+    /* corpo */
+    .corpo {
+      position:absolute;top:0;left:0;right:0;bottom:65px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      z-index:2;padding:0 35px;text-align:center;
+    }
+
+    .icone-wrap { margin-bottom:15px; }
+
+    /* caixa data */
+    .caixa-data {
+      background:rgba(255,255,255,.1);
+      border:1.5px solid rgba(255,255,255,.3);
+      border-radius:14px;
+      padding:14px 30px;
+      margin-bottom:18px;
+      min-width:250px;
+    }
+    .caixa-data .label-data { font-size:6.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:5px; }
+    .caixa-data .dia-semana { font-family:'Montserrat',sans-serif;font-weight:900;font-size:26px;color:#F5C518;line-height:1;letter-spacing:-0.5px; }
+    .caixa-data .data       { font-family:'Montserrat',sans-serif;font-weight:800;font-size:18px;color:#fff;letter-spacing:0.5px;margin-top:3px; }
+
+    .titulo { font-family:'Montserrat',sans-serif;font-weight:900;font-size:34px;color:#fff;line-height:.95;letter-spacing:-1px;text-transform:uppercase;margin-bottom:5px; }
+    .titulo span { color:#F5C518; }
+    .subtitulo { font-size:10px;color:rgba(255,255,255,.7);font-weight:400;letter-spacing:.5px;margin-bottom:20px; }
+
+    .aviso {
+      background:rgba(0,0,0,.25);
+      border-left:3px solid #F5C518;
+      border-radius:0 8px 8px 0;
+      padding:10px 16px;
+      text-align:left;width:100%;
+    }
+    .aviso p { font-size:9.5px;color:#fff;line-height:1.6; }
+    .aviso strong { color:#F5C518;font-weight:800; }
+
+    /* faixa retorno */
+    .faixa-retorno {
+      position:absolute;bottom:65px;left:0;right:0;
+      background:rgba(0,0,0,.3);
+      border-top:1px solid rgba(255,255,255,.1);
+      border-bottom:1px solid rgba(255,255,255,.1);
+      padding:8px 30px;z-index:2;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .faixa-retorno p { font-family:'Montserrat',sans-serif;font-weight:700;font-size:9px;color:#fff;letter-spacing:.3px; }
+    .faixa-retorno p span { color:#F5C518; }
+
+    /* rodapé */
+    .rodape {
+      position:absolute;bottom:0;left:0;right:0;height:65px;
+      background:#fff;z-index:3;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 30px;border-top:2.5px solid #F5C518;
+    }
+    .rodape-logo { display:flex;align-items:center;gap:7px; }
+    .rodape-logo .nome { font-family:'Montserrat',sans-serif;font-weight:900;font-size:10px;color:#003580;line-height:1; }
+    .rodape-logo .sub  { font-size:5.5px;color:#888;margin-top:2px;letter-spacing:.5px; }
+    .sus-txt { font-family:'Montserrat',sans-serif;font-weight:900;font-size:14px;color:#003580;letter-spacing:2px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════ PAINEL ══════ -->
+<div class="painel">
+  <h2>Preencha o Feriado</h2>
+  <p class="hint">O post atualiza automaticamente conforme você digita.</p>
+
+  <div class="campo">
+    <label>Dia da Semana</label>
+    <select id="inp-dia">
+      <option value="">Selecione...</option>
+      <option>Segunda-feira</option>
+      <option>Terça-feira</option>
+      <option>Quarta-feira</option>
+      <option>Quinta-feira</option>
+      <option>Sexta-feira</option>
+      <option>Sábado</option>
+      <option>Domingo</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label>Data do Feriado</label>
+    <input type="text" id="inp-data" placeholder="Ex: 07 de Setembro de 2025" maxlength="30"/>
+  </div>
+
+  <div class="campo">
+    <label>Nome do Feriado (opcional)</label>
+    <input type="text" id="inp-nome" placeholder="Ex: Independência do Brasil" maxlength="40"/>
+  </div>
+
+  <div class="campo">
+    <label>Retorno — Dia da Semana</label>
+    <select id="inp-retorno-dia">
+      <option value="">Selecione...</option>
+      <option>Segunda-feira</option>
+      <option>Terça-feira</option>
+      <option>Quarta-feira</option>
+      <option>Quinta-feira</option>
+      <option>Sexta-feira</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label>Retorno — Data</label>
+    <input type="text" id="inp-retorno-data" placeholder="Ex: 08/09/2025" maxlength="12"/>
+  </div>
+
+  <button class="btn-exportar" onclick="exportar()">Salvar PNG</button>
+
+  <div class="dica-impressao">
+    <strong>Como salvar em alta resolução:</strong>
+    Clique em "Salvar PNG" — o arquivo 1080×1080 px será baixado automaticamente.
+  </div>
+</div>
+
+<!-- ══════ CARD PREVIEW ══════ -->
+<div class="card-wrap">
+  <p>PREVIEW · 540×540 px (exporta em 1080×1080)</p>
+
+  <div class="card" id="card">
+    <div class="bg-c1"></div>
+    <div class="bg-c2"></div>
+    <div class="bg-c3"></div>
+    <div class="bg-lines"></div>
+
+    <!-- topo -->
+    <div class="topo">
+      <div class="logo-row">
+        <svg width="29" height="29" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="74" fill="rgba(255,255,255,0.12)"/>
+          <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>
+          <rect x="58" y="30" width="44" height="100" rx="10" fill="#fff"/>
+          <rect x="30" y="58" width="100" height="44" rx="10" fill="#fff"/>
+          <ellipse cx="80" cy="80" r="22" fill="none" stroke="#F5C518" stroke-width="3.5"/>
+          <path d="M80 91C80 91 65 80 65 71C65 65 70 61 75 61C77.5 61 80 63 80 63C80 63 82.5 61 85 61C90 61 95 65 95 71C95 80 80 91 80 91Z" fill="#F5C518"/>
+        </svg>
+        <div class="logo-nome">
+          <div class="ubs">UBS</div>
+          <div class="unidade">Marcos Moura 3</div>
+          <div class="cidade">Santa Rita · Paraíba</div>
+        </div>
+      </div>
+      <div class="tag-feriado" id="tag-nome">Feriado</div>
+    </div>
+
+    <!-- corpo -->
+    <div class="corpo">
+      <div class="icone-wrap">
+        <svg width="45" height="45" viewBox="0 0 90 90" fill="none">
+          <rect x="8" y="16" width="74" height="66" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+          <rect x="8" y="16" width="74" height="24" rx="10" fill="rgba(255,255,255,0.15)"/>
+          <rect x="8" y="30" width="74" height="10" fill="rgba(255,255,255,0.15)"/>
+          <line x1="28" y1="8" x2="28" y2="28" stroke="#F5C518" stroke-width="4" stroke-linecap="round"/>
+          <line x1="62" y1="8" x2="62" y2="28" stroke="#F5C518" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="28" cy="56" r="6" fill="#F5C518"/>
+          <circle cx="45" cy="56" r="6" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="62" cy="56" r="6" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="28" cy="72" r="6" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="45" cy="72" r="6" fill="rgba(255,255,255,0.4)"/>
+        </svg>
+      </div>
+
+      <div class="caixa-data">
+        <div class="label-data">Nossa unidade estará fechada</div>
+        <div class="dia-semana" id="out-dia">Selecione o dia</div>
+        <div class="data" id="out-data">DD de Mês de AAAA</div>
+      </div>
+
+      <div class="titulo">Em<br><span>Feriado</span></div>
+      <div class="subtitulo">A unidade não estará em atendimento nesta data.</div>
+
+      <div class="aviso">
+        <p>Para urgências e emergências, procure a <strong>UPA mais próxima</strong> ou ligue <strong>192 · SAMU</strong>.</p>
+      </div>
+    </div>
+
+    <!-- faixa retorno -->
+    <div class="faixa-retorno">
+      <svg width="14" height="14" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="12" fill="none" stroke="#F5C518" stroke-width="2"/>
+        <path d="M14 8L14 15L18 18" stroke="#F5C518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>Retorno ao atendimento: <span id="out-retorno">[ Dia da semana ], [ DD/MM/AAAA ] · a partir das 07h</span></p>
+    </div>
+
+    <!-- rodapé -->
+    <div class="rodape">
+      <div class="rodape-logo">
+        <svg width="25" height="25" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="#EAF5EE"/>
+          <rect x="58" y="30" width="44" height="100" rx="10" fill="#006B3C"/>
+          <rect x="30" y="58" width="100" height="44" rx="10" fill="#006B3C"/>
+          <ellipse cx="80" cy="80" r="22" fill="none" stroke="#F5C518" stroke-width="3.5"/>
+          <path d="M80 91C80 91 65 80 65 71C65 65 70 61 75 61C77.5 61 80 63 80 63C80 63 82.5 61 85 61C90 61 95 65 95 71C95 80 80 91 80 91Z" fill="#F5C518"/>
+        </svg>
+        <div>
+          <div class="nome">UBS Marcos Moura 3</div>
+          <div class="sub">Santa Rita · Paraíba · Secretaria Municipal de Saúde</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <svg width="23" height="23" viewBox="0 0 48 48" fill="none">
+          <rect x="18" y="4" width="12" height="40" rx="4" fill="#003580"/>
+          <rect x="4" y="18" width="40" height="12" rx="4" fill="#003580"/>
+        </svg>
+        <span class="sus-txt">SUS</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- html2canvas para exportar -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  // Atualiza preview em tempo real
+  function atualizar() {
+    const dia         = document.getElementById('inp-dia').value;
+    const data        = document.getElementById('inp-data').value;
+    const nome        = document.getElementById('inp-nome').value;
+    const retornoDia  = document.getElementById('inp-retorno-dia').value;
+    const retornoData = document.getElementById('inp-retorno-data').value;
+
+    document.getElementById('out-dia').textContent  = dia  || 'Selecione o dia';
+    document.getElementById('out-data').textContent = data || 'DD de Mês de AAAA';
+
+    // Tag do feriado
+    const tag = document.getElementById('tag-nome');
+    tag.textContent = nome ? nome : 'Feriado';
+
+    // Faixa de retorno
+    const retEl = document.getElementById('out-retorno');
+    if (retornoDia || retornoData) {
+      retEl.textContent = (retornoDia || '___') + ', ' + (retornoData || '__/__/____') + ' · a partir das 07h';
+    } else {
+      retEl.textContent = '[ Dia da semana ], [ DD/MM/AAAA ] · a partir das 07h';
+    }
+  }
+
+  // Ouve todos os inputs
+  ['inp-dia','inp-data','inp-nome','inp-retorno-dia','inp-retorno-data']
+    .forEach(id => document.getElementById(id).addEventListener('input', atualizar));
+  ['inp-dia','inp-retorno-dia']
+    .forEach(id => document.getElementById(id).addEventListener('change', atualizar));
+
+  // Exporta PNG em 1080×1080
+  function exportar() {
+    const card = document.getElementById('card');
+    html2canvas(card, {
+      scale: 2,          // 540 × 2 = 1080 px
+      useCORS: true,
+      backgroundColor: null,
+      logging: false
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = 'feriado-ubs-marcos-moura-3.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+</script>
+</body>
+</html>
